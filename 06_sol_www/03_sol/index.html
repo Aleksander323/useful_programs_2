@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Symulacja rzutu ukośnego – Zadanie 3</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .app {
+            max-width: 1080px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        header {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+        }
+
+        header h1 {
+            margin: 0 0 4px 0;
+            font-size: 1.6rem;
+        }
+
+        header p {
+            margin: 0;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 860px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .control-group {
+            margin-bottom: 14px;
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .control-header span.val {
+            color: #1d4ed8;
+            font-variant-numeric: tabular-nums;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+        .toggles {
+            margin: 16px 0;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .toggles label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-v { background: #16a34a; }
+        .dot-comp { background: #0284c7; }
+        .dot-a { background: #dc2626; }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 10px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-full {
+            grid-column: 1 / -1;
+        }
+
+        .canvas-wrap {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 440px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .stat-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <h1>Rzut ukośny — symulacja interaktywna</h1>
+            <p>Zmieniaj parametry za pomocą suwaków, aby na bieżąco obserwować tor ruchu oraz wektory prędkości i przyspieszenia (bez oporu powietrza).</p>
+        </header>
+
+        <div class="layout">
+            <aside class="panel">
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="v0">Prędkość początkowa v₀</label>
+                        <span class="val" id="v0Val">25.0 m/s</span>
+                    </div>
+                    <input type="range" id="v0" min="5" max="50" step="0.5" value="25">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="angle">Kąt wyrzutu α</label>
+                        <span class="val" id="angleVal">45°</span>
+                    </div>
+                    <input type="range" id="angle" min="0" max="90" step="1" value="45">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="h0">Wysokość początkowa h₀</label>
+                        <span class="val" id="h0Val">0.0 m</span>
+                    </div>
+                    <input type="range" id="h0" min="0" max="40" step="0.5" value="0">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <label for="gravity">Grawitacja g</label>
+                        <span class="val" id="gravityVal">9.81 m/s²</span>
+                    </div>
+                    <input type="range" id="gravity" min="1.6" max="20" step="0.01" value="9.81">
+                </div>
+
+                <div class="toggles">
+                    <label>
+                        <input type="checkbox" id="showV" checked>
+                        <span class="dot dot-v"></span> Wektor prędkości v
+                    </label>
+                    <label>
+                        <input type="checkbox" id="showComp" checked>
+                        <span class="dot dot-comp"></span> Składowe prędkości vₓ, vᵧ
+                    </label>
+                    <label>
+                        <input type="checkbox" id="showA" checked>
+                        <span class="dot dot-a"></span> Wektor przyspieszenia a = g
+                    </label>
+                </div>
+
+                <div class="buttons">
+                    <button type="button" class="btn-primary" id="startBtn">Start</button>
+                    <button type="button" class="btn-secondary" id="resetBtn">Reset</button>
+                    <button type="button" class="btn-secondary btn-full" id="defaultsBtn">Przywróć domyślne</button>
+                </div>
+            </aside>
+
+            <main>
+                <div class="canvas-wrap">
+                    <canvas id="simCanvas"></canvas>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Czas t / t_lotu</div>
+                        <div class="stat-value" id="statTime">0.00 / 3.60 s</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Położenie (x, y)</div>
+                        <div class="stat-value" id="statPos">(0.0, 0.0) m</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Prędkość |v|</div>
+                        <div class="stat-value" id="statSpeed">25.00 m/s</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Składowe (vₓ, vᵧ)</div>
+                        <div class="stat-value" id="statVelComp">(17.7, 17.7) m/s</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Zasięg Z</div>
+                        <div class="stat-value" id="statRange">63.71 m</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Wysokość maks. H_max</div>
+                        <div class="stat-value" id="statHmax">15.93 m</div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("simCanvas");
+        const ctx = canvas.getContext("2d");
+
+        const inputs = {
+            v0: document.getElementById("v0"),
+            angle: document.getElementById("angle"),
+            h0: document.getElementById("h0"),
+            gravity: document.getElementById("gravity"),
+            showV: document.getElementById("showV"),
+            showComp: document.getElementById("showComp"),
+            showA: document.getElementById("showA")
+        };
+
+        const labels = {
+            v0: document.getElementById("v0Val"),
+            angle: document.getElementById("angleVal"),
+            h0: document.getElementById("h0Val"),
+            gravity: document.getElementById("gravityVal")
+        };
+
+        const stats = {
+            time: document.getElementById("statTime"),
+            pos: document.getElementById("statPos"),
+            speed: document.getElementById("statSpeed"),
+            velComp: document.getElementById("statVelComp"),
+            range: document.getElementById("statRange"),
+            hmax: document.getElementById("statHmax")
+        };
+
+        const startBtn = document.getElementById("startBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const defaultsBtn = document.getElementById("defaultsBtn");
+
+        let isRunning = false;
+        let simTime = 0;
+        let lastFrameTime = null;
+        let animId = null;
+
+        function getParams() {
+            const v0 = parseFloat(inputs.v0.value);
+            const angleDeg = parseFloat(inputs.angle.value);
+            const angleRad = angleDeg * Math.PI / 180;
+            const h0 = parseFloat(inputs.h0.value);
+            const g = parseFloat(inputs.gravity.value);
+
+            const vx0 = v0 * Math.cos(angleRad);
+            const vy0 = v0 * Math.sin(angleRad);
+            const tFlight = (vy0 + Math.sqrt(vy0 * vy0 + 2 * g * h0)) / g;
+            const range = vx0 * tFlight;
+            const tPeak = vy0 > 0 ? vy0 / g : 0;
+            const hMax = h0 + (vy0 > 0 ? (vy0 * vy0) / (2 * g) : 0);
+
+            return { v0, angleDeg, angleRad, h0, g, vx0, vy0, tFlight, range, tPeak, hMax };
+        }
+
+        function getState(p, t) {
+            const clampedT = Math.min(Math.max(t, 0), p.tFlight);
+            const x = p.vx0 * clampedT;
+            const y = Math.max(0, p.h0 + p.vy0 * clampedT - 0.5 * p.g * clampedT * clampedT);
+            const vx = p.vx0;
+            const vy = p.vy0 - p.g * clampedT;
+            const speed = Math.hypot(vx, vy);
+            return { t: clampedT, x, y, vx, vy, speed };
+        }
+
+        function updateLabels(p) {
+            labels.v0.textContent = `${p.v0.toFixed(1)} m/s`;
+            labels.angle.textContent = `${p.angleDeg.toFixed(0)}°`;
+            labels.h0.textContent = `${p.h0.toFixed(1)} m`;
+            labels.gravity.textContent = `${p.g.toFixed(2)} m/s²`;
+        }
+
+        function updateStats(p, s) {
+            stats.time.textContent = `${s.t.toFixed(2)} / ${p.tFlight.toFixed(2)} s`;
+            stats.pos.textContent = `(${s.x.toFixed(1)}, ${s.y.toFixed(1)}) m`;
+            stats.speed.textContent = `${s.speed.toFixed(2)} m/s`;
+            stats.velComp.textContent = `(${s.vx.toFixed(1)}, ${s.vy.toFixed(1)}) m/s`;
+            stats.range.textContent = `${p.range.toFixed(2)} m`;
+            stats.hmax.textContent = `${p.hMax.toFixed(2)} m`;
+        }
+
+        function niceStep(maxVal) {
+            const rough = maxVal / 6;
+            const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(rough, 0.1))));
+            const norm = rough / pow10;
+            if (norm <= 1) return 1 * pow10;
+            if (norm <= 2) return 2 * pow10;
+            if (norm <= 5) return 5 * pow10;
+            return 10 * pow10;
+        }
+
+        function drawArrow(x1, y1, x2, y2, color, labelText, lineWidth = 2.5) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 2) return;
+
+            const headLen = Math.min(11, Math.max(6, len * 0.3));
+            const angle = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+
+            if (labelText) {
+                ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+                const offsetX = dx >= 0 ? 8 : -20;
+                const offsetY = dy >= 0 ? 14 : -6;
+                ctx.fillText(labelText, x2 + offsetX, y2 + offsetY);
+            }
+            ctx.restore();
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function draw() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            const p = getParams();
+            const s = getState(p, simTime);
+            updateLabels(p);
+            updateStats(p, s);
+
+            ctx.clearRect(0, 0, width, height);
+
+            const padLeft = 52;
+            const padRight = 32;
+            const padTop = 32;
+            const padBottom = 42;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            // Zachowanie skali 1:1 (geometryczna poprawność kąta i wektorów)
+            const worldXMax = Math.max(10, p.range * 1.15);
+            const worldYMax = Math.max(10, p.hMax * 1.25);
+            const scale = Math.min(plotW / worldXMax, plotH / worldYMax);
+
+            const visibleWorldX = plotW / scale;
+            const visibleWorldY = plotH / scale;
+
+            const toCanvasX = (wx) => padLeft + wx * scale;
+            const toCanvasY = (wy) => height - padBottom - wy * scale;
+
+            // Siatka i osie
+            const gridStep = niceStep(Math.max(visibleWorldX, visibleWorldY));
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.fillStyle = "#64748b";
+            ctx.lineWidth = 1;
+            ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+
+            for (let gx = 0; gx <= visibleWorldX + 1e-6; gx += gridStep) {
+                const cx = toCanvasX(gx);
+                ctx.beginPath();
+                ctx.moveTo(cx, padTop);
+                ctx.lineTo(cx, height - padBottom);
+                ctx.stroke();
+                ctx.textAlign = "center";
+                ctx.fillText(`${Math.round(gx)} m`, cx, height - padBottom + 16);
+            }
+
+            for (let gy = 0; gy <= visibleWorldY + 1e-6; gy += gridStep) {
+                const cy = toCanvasY(gy);
+                ctx.beginPath();
+                ctx.moveTo(padLeft, cy);
+                ctx.lineTo(width - padRight, cy);
+                ctx.stroke();
+                ctx.textAlign = "right";
+                ctx.fillText(`${Math.round(gy)} m`, padLeft - 8, cy + 4);
+            }
+
+            // Osie X i Y
+            ctx.strokeStyle = "#475569";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, padTop);
+            ctx.lineTo(padLeft, height - padBottom);
+            ctx.lineTo(width - padRight, height - padBottom);
+            ctx.stroke();
+
+            // Podgląd pełnego toru (linia przerywana)
+            if (p.tFlight > 0) {
+                ctx.save();
+                ctx.strokeStyle = "#94a3b8";
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                const steps = 120;
+                for (let i = 0; i <= steps; i++) {
+                    const ti = (p.tFlight * i) / steps;
+                    const xi = p.vx0 * ti;
+                    const yi = Math.max(0, p.h0 + p.vy0 * ti - 0.5 * p.g * ti * ti);
+                    if (i === 0) ctx.moveTo(toCanvasX(xi), toCanvasY(yi));
+                    else ctx.lineTo(toCanvasX(xi), toCanvasY(yi));
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Przebyta część toru (linia ciągła)
+            if (s.t > 0) {
+                ctx.save();
+                ctx.strokeStyle = "#2563eb";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const steps = 80;
+                for (let i = 0; i <= steps; i++) {
+                    const ti = (s.t * i) / steps;
+                    const xi = p.vx0 * ti;
+                    const yi = Math.max(0, p.h0 + p.vy0 * ti - 0.5 * p.g * ti * ti);
+                    if (i === 0) ctx.moveTo(toCanvasX(xi), toCanvasY(yi));
+                    else ctx.lineTo(toCanvasX(xi), toCanvasY(yi));
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Pozycja pocisku
+            const px = toCanvasX(s.x);
+            const py = toCanvasY(s.y);
+
+            // Skalowanie długości wektorów w pikselach (czytelne w całym zakresie parametrów)
+            const vPxScale = 2.4;
+            const aPxScale = 4.5;
+
+            if (inputs.showComp.checked) {
+                drawArrow(px, py, px + s.vx * vPxScale, py, "#0284c7", "vₓ", 1.8);
+                drawArrow(px, py, px, py - s.vy * vPxScale, "#0284c7", "vᵧ", 1.8);
+            }
+
+            if (inputs.showV.checked) {
+                drawArrow(px, py, px + s.vx * vPxScale, py - s.vy * vPxScale, "#16a34a", "v", 2.8);
+            }
+
+            if (inputs.showA.checked) {
+                drawArrow(px, py, px, py + p.g * aPxScale, "#dc2626", "a = g", 2.6);
+            }
+
+            // Pocisk
+            ctx.beginPath();
+            ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#1d4ed8";
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function animate(timestamp) {
+            if (!isRunning) return;
+            if (lastFrameTime === null) lastFrameTime = timestamp;
+
+            const dt = (timestamp - lastFrameTime) / 1000;
+            lastFrameTime = timestamp;
+
+            const p = getParams();
+            simTime += dt;
+
+            if (simTime >= p.tFlight) {
+                simTime = p.tFlight;
+                isRunning = false;
+                startBtn.textContent = "Start";
+            }
+
+            draw();
+
+            if (isRunning) {
+                animId = requestAnimationFrame(animate);
+            }
+        }
+
+        function stopSimulation() {
+            isRunning = false;
+            lastFrameTime = null;
+            startBtn.textContent = "Start";
+            if (animId !== null) {
+                cancelAnimationFrame(animId);
+                animId = null;
+            }
+        }
+
+        startBtn.addEventListener("click", () => {
+            const p = getParams();
+            if (isRunning) {
+                stopSimulation();
+            } else {
+                if (simTime >= p.tFlight || p.tFlight === 0) {
+                    simTime = 0;
+                }
+                isRunning = true;
+                lastFrameTime = null;
+                startBtn.textContent = "Pauza";
+                animId = requestAnimationFrame(animate);
+            }
+        });
+
+        resetBtn.addEventListener("click", () => {
+            stopSimulation();
+            simTime = 0;
+            draw();
+        });
+
+        defaultsBtn.addEventListener("click", () => {
+            stopSimulation();
+            inputs.v0.value = 25;
+            inputs.angle.value = 45;
+            inputs.h0.value = 0;
+            inputs.gravity.value = 9.81;
+            inputs.showV.checked = true;
+            inputs.showComp.checked = true;
+            inputs.showA.checked = true;
+            simTime = 0;
+            draw();
+        });
+
+        ["v0", "angle", "h0", "gravity"].forEach((key) => {
+            inputs[key].addEventListener("input", () => {
+                stopSimulation();
+                simTime = 0;
+                draw();
+            });
+        });
+
+        ["showV", "showComp", "showA"].forEach((key) => {
+            inputs[key].addEventListener("change", draw);
+        });
+
+        window.addEventListener("resize", () => {
+            resizeCanvas();
+            draw();
+        });
+
+        resizeCanvas();
+        draw();
+    </script>
+</body>
+</html>
