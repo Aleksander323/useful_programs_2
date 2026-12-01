@@ -233,10 +233,12 @@ Checklisty bardzo dobrze nadają się do krótkich list kontrolnych w dokumentac
 \textbf{Źródło:}
 \begin{lstlisting}
 [GitHub](https://github.com/)
+[Google Colab](https://colab.research.google.com/)
 \end{lstlisting}
 
 \textbf{Efekt:}\\
-\href{https://github.com/}{GitHub}
+\href{https://github.com/}{GitHub}\\
+\href{https://colab.research.google.com/}{Google Colab}
 
 Zamiast wklejać długi adres do strony, warto umieścić go pod czytelną nazwą.
 
@@ -256,7 +258,7 @@ Jeżeli plik \texttt{wykres.png} znajduje się w tym samym folderze co dokument 
 \textbf{Efekt:}
 \begin{figure}[h]
     \centering
-    \includegraphics[width=1.0\textwidth]{files/wykres.png}
+    \includegraphics[width=1.0\textwidth]{02_start/wykres.png}
 \end{figure}
 
 Tekst w nawiasach kwadratowych jest opisem obrazu. Warto go uzupełniać --- pomaga zrozumieć zawartość także wtedy, gdy obraz nie może zostać wyświetlony. 
@@ -333,11 +335,12 @@ GitHub potrafi renderować wzory matematyczne. Krótki wzór umieszczamy wewnąt
 
 \textbf{Źródło:}
 \begin{lstlisting}
-Energia spoczynkowa dana jest wzorem $E=mc^2$.    
+Energia spoczynkowa dana jest wzorem $E=mc^2$.
+Pole koła obliczamy ze wzoru $P = \pi r^2$, a twierdzenie Pitagorasa zapisujemy jako $a^2 + b^2 = c^2$.
 \end{lstlisting}
 \textbf{Efekt:}
 
-Energia spoczynkowa dana jest wzorem $E=mc^2$. Dłuższy wzór umieszczamy w osobnym bloku.
+Energia spoczynkowa dana jest wzorem $E=mc^2$. Pole koła obliczamy ze wzoru $P = \pi r^2$, a twierdzenie Pitagorasa zapisujemy jako $a^2 + b^2 = c^2$. Dłuższy wzór umieszczamy w osobnym bloku.
 
 \textbf{Źródło:}
 \begin{lstlisting}
@@ -363,6 +366,18 @@ $$
 
 \textbf{Efekt:}
 $$A= \begin{pmatrix} 1 & 2 \\ 3 & 4 \\ \end{pmatrix}$$
+
+Przykładowa całka oznaczona:
+
+\textbf{Źródło:}
+\begin{lstlisting}
+$$
+\int_{0}^{1} x^2 \, dx = \frac{1}{3}
+$$
+\end{lstlisting}
+
+\textbf{Efekt:}
+$$\int_{0}^{1} x^2 \, dx = \frac{1}{3}$$
 
 \section{Zrzut ekranu i transkrypcja do Markdown}
 Czasem informacja istnieje tylko jako obraz: zrzut ekranu programu, zdjęcie tabeli, komunikat błędu albo fragment zeskanowanego dokumentu. AI może pomóc przepisać zawartość obrazu do tekstu. Taki proces nazywamy tutaj \textbf{transkrypcją}. 
